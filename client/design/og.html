@@ -5,13 +5,21 @@
     <title>RC Racer link preview</title>
     <!-- Source for client/public/og.png (1200x630). Regenerate with design/render.sh. -->
     <style>
+      /* The game's own display font, from node_modules, so run npm install first. */
+      @font-face {
+        font-family: Rubik;
+        font-style: italic;
+        font-weight: 800;
+        src: url('../node_modules/@fontsource/rubik/files/rubik-latin-800-italic.woff2');
+      }
+
       html,
       body {
         margin: 0;
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #0f172a;
+        background: #1c1833;
       }
 
       .card {
@@ -19,7 +27,7 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: radial-gradient(ellipse 80% 70% at 50% 25%, #1e293b 0%, #0f172a 72%);
+        background: #2fb9ff;
       }
 
       .scene {
@@ -41,45 +49,38 @@
       .logo {
         display: inline-block;
         margin: 0;
-        font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Arial Black", sans-serif;
-        font-size: 176px;
-        font-weight: 900;
-        line-height: 1;
-        letter-spacing: 0.02em;
-        color: #facc15;
-        text-shadow: 7px 8px 0 #020617;
+        font: italic 800 184px / 1 Rubik;
+        color: #ffd60a;
+        -webkit-text-stroke: 26px #1c1833;
+        paint-order: stroke fill;
+        text-shadow: 11px 13px 0 #1c1833;
         white-space: nowrap;
-        transform: skewX(-8deg);
       }
 
       .tagline {
-        margin: 22px 0 0;
-        font-family: ui-rounded, "SF Pro Rounded", "Helvetica Neue", Arial, sans-serif;
-        font-size: 38px;
-        font-weight: 800;
-        color: #e2e8f0;
-        text-shadow: 3px 3px 0 #020617;
+        width: fit-content;
+        margin: 22px auto 0;
+        padding: 8px 24px;
+        border: 5px solid #1c1833;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 7px 7px 0 #1c1833;
+        font: italic 800 32px / 1.2 Rubik;
+        color: #1c1833;
       }
 
       .footer {
         position: absolute;
-        left: 50%;
-        bottom: 26px;
-        transform: translateX(-50%);
+        right: 36px;
+        bottom: 32px;
         padding: 9px 22px;
-        border-radius: 999px;
-        background: rgb(15 23 42 / 0.9);
-        border: 2px solid rgb(250 204 21 / 0.5);
-        font-family: "Helvetica Neue", Arial, sans-serif;
-        font-size: 24px;
-        font-weight: 700;
-        color: #cbd5e1;
+        border: 5px solid #1c1833;
+        border-radius: 14px;
+        background: #ffd60a;
+        box-shadow: 7px 7px 0 #1c1833;
+        font: italic 800 25px / 1.2 Rubik;
+        color: #1c1833;
         white-space: nowrap;
-      }
-
-      .footer b {
-        color: #facc15;
-        font-weight: 800;
       }
     </style>
   </head>
@@ -87,56 +88,57 @@
     <div class="card">
       <svg class="scene" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
-          <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stop-color="#facc15" stop-opacity="0.22" />
-            <stop offset="1" stop-color="#facc15" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#6fbf5a" />
-            <stop offset="1" stop-color="#3f7a33" />
-          </linearGradient>
           <pattern id="checks" width="28" height="28" patternUnits="userSpaceOnUse">
-            <rect width="28" height="28" fill="#0f172a" />
-            <rect width="14" height="14" fill="#f8fafc" />
-            <rect x="14" y="14" width="14" height="14" fill="#f8fafc" />
+            <rect width="28" height="28" fill="#1c1833" />
+            <rect width="14" height="14" fill="#ffffff" />
+            <rect x="14" y="14" width="14" height="14" fill="#ffffff" />
           </pattern>
-          <!-- Flat-shaded low-poly RC car facing +x. Colour comes from the use element's `color`. -->
+          <!-- Cel-shaded RC car facing +x, lit from the top of the picture. Colour comes from the use element's `color`. -->
           <g id="car">
-            <ellipse cx="2" cy="4" rx="45" ry="25" fill="#020617" opacity="0.35" />
-            <g fill="#0b1120">
-              <rect x="-29" y="-27" width="20" height="10" rx="3" />
-              <rect x="-29" y="17" width="20" height="10" rx="3" />
-              <rect x="21" y="-27" width="20" height="10" rx="3" />
-              <rect x="21" y="17" width="20" height="10" rx="3" />
+            <path d="M-46 -10 L28 -10 L44 2 L44 14 L28 30 L-46 30 Z" fill="#1c1833" opacity="0.45" />
+            <g stroke="#1c1833" stroke-width="5" stroke-linejoin="round">
+              <g fill="#3a3560">
+                <rect x="-29" y="-28" width="20" height="12" rx="3" />
+                <rect x="-29" y="16" width="20" height="12" rx="3" />
+                <rect x="21" y="-28" width="20" height="12" rx="3" />
+                <rect x="21" y="16" width="20" height="12" rx="3" />
+              </g>
+              <path d="M-40 -15 L28 -15 L43 -5 L43 5 L28 15 L-40 15 Z" fill="currentColor" />
             </g>
-            <path d="M-40 -14 L28 -15 L42 -5 L42 5 L28 15 L-40 14 Z" fill="currentColor" />
-            <path d="M-36 -11 L26 -11 L37 -3 L37 3 L26 11 L-36 11 Z" fill="#ffffff" opacity="0.22" />
-            <rect x="-36" y="-1.5" width="62" height="3" fill="#ffffff" opacity="0.6" />
-            <path d="M-12 -9 L10 -9 L19 -3 L19 3 L10 9 L-12 9 Z" fill="#0f172a" opacity="0.82" />
-            <path d="M-12 -9 L10 -9 L4 -4 L-12 -4 Z" fill="#ffffff" opacity="0.3" />
-            <rect x="-44" y="-16" width="7" height="32" rx="2" fill="#0b1120" />
-            <circle cx="41" cy="-9" r="2.2" fill="#fef9c3" />
-            <circle cx="41" cy="9" r="2.2" fill="#fef9c3" />
+            <path d="M-38 6 L40 6 L27 13 L-38 13 Z" fill="#1c1833" opacity="0.3" />
+            <rect x="-38" y="-4" width="79" height="8" fill="#ffffff" />
+            <path d="M-14 -10 L8 -10 L18 -4 L18 4 L8 10 L-14 10 Z" fill="#24213d" stroke="#1c1833" stroke-width="3" stroke-linejoin="round" />
+            <path d="M8 -9 L17 -4 L17 4 L8 9 Z" fill="#8fe3ff" />
+            <rect x="-47" y="-18" width="11" height="36" rx="2" fill="currentColor" stroke="#1c1833" stroke-width="5" />
+          </g>
+          <!-- Low-poly tree in three flat tones. -->
+          <g id="tree" stroke-linejoin="round">
+            <path d="M-34 38 L0 28 L34 38 L-18 56 L-60 50 Z" fill="#1c1833" opacity="0.35" />
+            <path d="M0 -50 L-34 34 L-12 46 Z" fill="#0b7a55" />
+            <path d="M0 -50 L-12 46 L16 46 Z" fill="#14b56b" />
+            <path d="M0 -50 L16 46 L34 32 Z" fill="#2bcb7c" />
+            <path d="M0 -50 L34 32 L16 46 L-12 46 L-34 34 Z" fill="none" stroke="#1c1833" stroke-width="6" />
           </g>
         </defs>
 
         <!-- Grass and horizon -->
-        <path d="M0 392 Q600 348 1200 350 L1200 630 L0 630 Z" fill="url(#grass)" />
-        <path d="M0 470 L1200 402 L1200 414 L0 482 Z" fill="#ffffff" opacity="0.06" />
-        <path d="M0 540 L1200 470 L1200 486 L0 556 Z" fill="#ffffff" opacity="0.05" />
+        <path d="M-10 392 Q600 348 1210 350 L1210 640 L-10 640 Z" fill="#7ddb4e" stroke="#1c1833" stroke-width="7" />
 
-        <!-- Track: red/white kerbs, grey tarmac, dashed centre line -->
-        <ellipse cx="600" cy="220" rx="560" ry="210" fill="url(#glow)" />
-        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#d92626" stroke-width="150" />
-        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#f8fafc" stroke-width="150" stroke-dasharray="24 24" />
-        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#4a4f5a" stroke-width="110" />
-        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#f8fafc" stroke-width="5" stroke-dasharray="26 22" opacity="0.85" />
+        <use href="#tree" transform="translate(64 432) scale(1.05)" />
+        <use href="#tree" transform="translate(186 404) scale(0.75)" />
+
+        <!-- Track: ink edge, white wall, red/white kerbs and dark tarmac -->
+        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#1c1833" stroke-width="182" />
+        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#ffffff" stroke-width="170" />
+        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#ff2d46" stroke-width="150" />
+        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#ffffff" stroke-width="150" stroke-dasharray="24 24" />
+        <path d="M-60 600 Q500 480 1260 380" fill="none" stroke="#3b3f58" stroke-width="110" />
 
         <!-- Cars: green chased by yellow and blue, red in the lead -->
-        <use href="#car" style="color: #22c55e" transform="translate(101 567) rotate(-11.3) scale(1.15)" />
-        <use href="#car" style="color: #facc15" transform="translate(245 539) rotate(-10.6) scale(1.15)" />
-        <use href="#car" style="color: #3b82f6" transform="translate(394 512) rotate(-10.0) scale(1.15)" />
-        <use href="#car" style="color: #e63946" transform="translate(550 485) rotate(-9.5) scale(1.15)" />
+        <use href="#car" style="color: #1fd65f" transform="translate(101 567) rotate(-11.3) scale(1.3)" />
+        <use href="#car" style="color: #ffd60a" transform="translate(245 539) rotate(-10.6) scale(1.3)" />
+        <use href="#car" style="color: #2f7bff" transform="translate(394 512) rotate(-10.0) scale(1.3)" />
+        <use href="#car" style="color: #ff2e4c" transform="translate(550 485) rotate(-9.5) scale(1.3)" />
 
         <!-- Checkered strip along the top edge -->
         <rect x="0" y="0" width="1200" height="16" fill="url(#checks)" />
@@ -147,7 +149,7 @@
         <p class="tagline">Four tracks. Three laps. Top three or bust.</p>
       </div>
 
-      <div class="footer">Play free in your browser &middot; <b>racer.folkes.dev</b></div>
+      <div class="footer">Play free in your browser &middot; racer.folkes.dev</div>
     </div>
   </body>
 </html>
