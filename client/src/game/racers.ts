@@ -14,12 +14,12 @@ export interface Opponent extends RacerInfo {
 }
 
 /** The player starts at the back of the grid and has to fight through. */
-export const PLAYER: RacerInfo = { name: 'You', color: '#e63946', gridSlot: 3 };
+export const PLAYER: RacerInfo = { name: 'You', color: '#ff2e4c', gridSlot: 3 };
 
 export const OPPONENTS: Opponent[] = [
-  { name: 'Blue', color: '#3b82f6', gridSlot: 0, skill: { pace: 0.87, steerGain: 2.6 } },
-  { name: 'Yellow', color: '#facc15', gridSlot: 1, skill: { pace: 0.84, steerGain: 2.3 } },
-  { name: 'Green', color: '#22c55e', gridSlot: 2, skill: { pace: 0.81, steerGain: 2.0 } },
+  { name: 'Blue', color: '#2f7bff', gridSlot: 0, skill: { pace: 0.87, steerGain: 2.6 } },
+  { name: 'Yellow', color: '#ffd60a', gridSlot: 1, skill: { pace: 0.84, steerGain: 2.3 } },
+  { name: 'Green', color: '#1fd65f', gridSlot: 2, skill: { pace: 0.81, steerGain: 2.0 } },
 ];
 
 /** Where the player starts in easy mode: 2nd. */

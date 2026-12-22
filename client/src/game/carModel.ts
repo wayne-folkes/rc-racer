@@ -4,10 +4,11 @@ import {
   CylinderGeometry,
   Group,
   Mesh,
-  MeshStandardMaterial,
+  type MeshToonMaterial,
   type ColorRepresentation,
 } from 'three';
 import { forwardSpeed, type CarState } from './carPhysics';
+import { glow, toon } from './toon';
 import type { VehicleId } from './vehicles';
 
 const MAX_WHEEL_TURN = 0.5;
@@ -17,14 +18,15 @@ const MAX_PITCH = 0.35;
 const PITCH_RATE = 8;
 
 interface Paints {
-  paint: MeshStandardMaterial;
-  dark: MeshStandardMaterial;
-  glass: MeshStandardMaterial;
-  lamp: MeshStandardMaterial;
+  paint: MeshToonMaterial;
+  dark: MeshToonMaterial;
+  glass: MeshToonMaterial;
+  lamp: MeshToonMaterial;
+  stripe: MeshToonMaterial;
 }
 
 /** Adds one box to the body: size, material, then centre. */
-type AddPart = (w: number, h: number, d: number, mat: MeshStandardMaterial, x: number, y: number, z: number) => Mesh;
+type AddPart = (w: number, h: number, d: number, mat: MeshToonMaterial, x: number, y: number, z: number) => Mesh;
 
 /** What makes one vehicle look different from another. Everything else about the model is shared. */
 interface Shape {
@@ -50,7 +52,7 @@ const SHAPES: Record<VehicleId, Shape> = {
     halfTrack: 0.68,
     flameX: -1.45,
     flameY: 0.45,
-    build(add, { paint, dark, glass }) {
+    build(add, { paint, dark, glass, stripe }) {
       add(2.2, 0.32, 1.1, paint, 0, 0.42, 0); // chassis
       add(0.6, 0.22, 1.0, paint, 0.95, 0.38, 0); // nose
       add(1.0, 0.36, 0.86, dark, -0.15, 0.74, 0); // cabin
@@ -58,6 +60,9 @@ const SHAPES: Record<VehicleId, Shape> = {
       add(0.12, 0.42, 0.12, dark, -0.95, 0.8, 0.35); // wing struts
       add(0.12, 0.42, 0.12, dark, -0.95, 0.8, -0.35);
       add(0.5, 0.06, 1.4, paint, -1.0, 1.03, 0); // rear wing
+      add(0.7, 0.2, 0.32, stripe, 0.93, 0.5, 0); // racing stripe: nose, cabin and wing
+      add(0.8, 0.02, 0.32, stripe, -0.15, 0.93, 0);
+      add(0.52, 0.02, 0.32, stripe, -1.0, 1.07, 0);
     },
   },
   // Tall, with big wheels outside a narrow body. It's no wider than the buggy where it counts: the
@@ -70,12 +75,14 @@ const SHAPES: Record<VehicleId, Shape> = {
     halfTrack: 0.7,
     flameX: -1.3,
     flameY: 0.9,
-    build(add, { paint, dark, glass, lamp }) {
+    build(add, { paint, dark, glass, lamp, stripe }) {
       add(2.5, 0.2, 0.8, dark, 0, 0.62, 0); // frame between the wheels
       add(2.2, 0.44, 1.0, paint, 0, 0.98, 0); // body
       add(0.8, 0.2, 0.96, paint, 0.78, 1.3, 0); // hood
       add(0.95, 0.44, 0.92, paint, -0.2, 1.42, 0); // cab
       add(0.4, 0.34, 0.86, glass, 0.3, 1.42, 0).rotation.z = -0.35; // windscreen
+      add(0.82, 0.02, 0.34, stripe, 0.78, 1.41, 0); // racing stripe: hood and cab
+      add(0.97, 0.02, 0.34, stripe, -0.2, 1.65, 0);
       add(0.12, 0.3, 1.0, dark, -1.08, 1.3, 0); // tailgate
       add(0.14, 0.22, 1.0, dark, 1.24, 0.82, 0); // front bumper
       add(0.14, 0.08, 0.8, dark, -0.05, 1.7, 0); // roof light bar
@@ -103,13 +110,14 @@ export class CarModel {
     const shape = SHAPES[vehicle];
     this.wheelRadius = shape.wheelRadius;
     const paints: Paints = {
-      paint: new MeshStandardMaterial({ color, flatShading: true, roughness: 0.5 }),
-      dark: new MeshStandardMaterial({ color: '#1d2430', flatShading: true, roughness: 0.8 }),
-      glass: new MeshStandardMaterial({ color: '#9fd3ff', flatShading: true, roughness: 0.2 }),
-      lamp: new MeshStandardMaterial({ color: '#fef08a', emissive: '#fde047', emissiveIntensity: 1.2, flatShading: true }),
+      paint: toon({ color, flatShading: true }),
+      dark: toon({ color: '#24213d', flatShading: true }),
+      glass: toon({ color: '#8fe3ff', flatShading: true }),
+      lamp: glow('#fff27a'),
+      stripe: toon({ color: '#ffffff' }),
     };
-    const tyre = new MeshStandardMaterial({ color: '#222222', flatShading: true, roughness: 0.9 });
-    const hub = new MeshStandardMaterial({ color: '#d9d9d9', flatShading: true, metalness: 0.3 });
+    const tyre = toon({ color: '#1e1c30', flatShading: true });
+    const hub = toon({ color: '#ffffff', flatShading: true });
 
     const add: AddPart = (w, h, d, mat, x, y, z) => {
       const m = new Mesh(new BoxGeometry(w, h, d), mat);
@@ -123,7 +131,7 @@ export class CarModel {
     // Boost flame, hidden until setBoosting(true). Its tip points back along -X.
     const flameGeom = new ConeGeometry(0.22, 0.7, 8);
     flameGeom.rotateZ(Math.PI / 2);
-    const flameMat = new MeshStandardMaterial({ color: '#ffb703', emissive: '#ff6b00', emissiveIntensity: 2.5 });
+    const flameMat = glow('#ff9a1f');
     this.boostFlame = new Mesh(flameGeom, flameMat);
     this.boostFlame.position.set(shape.flameX, shape.flameY, 0);
     this.boostFlame.visible = false;

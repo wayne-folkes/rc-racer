@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/wayne-folkes/rc-racer/actions/workflows/ci.yml/badge.svg)](https://github.com/wayne-folkes/rc-racer/actions/workflows/ci.yml)
 
-A browser racing game in the spirit of RC Pro-Am: low-poly RC cars on a track seen from a fixed
-3/4 camera. TypeScript + Vite + Three.js, no backend yet.
+A browser racing game in the spirit of RC Pro-Am: cel-shaded, low-poly RC cars with bold
+ink outlines, on a track seen from a fixed 3/4 camera. TypeScript + Vite + Three.js, no backend yet.
 
-![RC Racer: four cars on Meadow Loop, with the lap timer, race position, speed and item slot](docs/screenshot.png)
+![RC Racer: four cel-shaded cars on Meadow Loop, one of them blown up by a missile, with the lap timer, race position, speed, item slot and mini map](docs/screenshot.png)
 
 **Play it at [racer.folkes.dev](https://racer.folkes.dev)**, or run it yourself below.
 
@@ -105,6 +105,8 @@ which builds `client/` as a static site (`vercel.json`). Pull requests get previ
 - `client/src/game/minimapLayout.ts`, `client/src/ui/minimap.ts`: the mini map of the track and cars, shown on wide screens with a mouse.
 - `client/src/game/carModel.ts`, `trackScene.ts`, `itemScene.ts`, `weatherScene.ts`, `meteorScene.ts`, `followCamera.ts`:
   visuals.
+- `client/src/game/toon.ts`, `inkPass.ts`: the cel-shaded look: the three-tone material and the day and night
+  light, and the ink outlines, drawn over the finished picture from its depth buffer.
 
 ## Contributing
 

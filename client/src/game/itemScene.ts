@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   BoxGeometry,
   BufferGeometry,
   ConeGeometry,
@@ -10,7 +9,6 @@ import {
   Material,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   OctahedronGeometry,
   PlaneGeometry,
   RingGeometry,
@@ -29,6 +27,7 @@ import {
   type ItemSystem,
   type Pickup,
 } from './items';
+import { glow, toon } from './toon';
 
 // Draws what the item system simulates: hazards, boost pads, item pickups, missiles, bombs and short effects.
 // Missiles and bombs are matched to the sim by id, so meshes come and go with the sim's arrays.
@@ -38,7 +37,7 @@ const HAZARD_Y = 0.025;
 const BOX_Y = 0.9;
 /** Height of the lowest point of a pickup's model, so bombs hover just above the road. */
 const PICKUP_FLOOR = 0.35;
-/** Pickups are drawn at 1.6x the size of the fired missile and bomb. */
+/** Bomb pickups are drawn at 1.6x the size of a dropped bomb. */
 const PICKUP_SCALE = 1.6;
 /** The missile is slim, so its pickup is drawn bigger still to read at a glance. */
 const MISSILE_PICKUP_SCALE = 2.3;
@@ -62,6 +61,8 @@ const PICKUP_RING_Y = 0.03;
 const PICKUP_RING_INNER = 1.25;
 const PICKUP_RING_OUTER = 1.55;
 const MISSILE_Y = 0.5;
+/** A fired missile is drawn big enough that its outline doesn't swallow it. */
+const MISSILE_SCALE = 1.7;
 const BOMB_Y = 0.45;
 /** Matches the sim's arming time: bombs blink slowly until then, and faster after. */
 const BOMB_ARM_AGE = 0.5;
@@ -137,23 +138,21 @@ function chevronGeometry(): ShapeGeometry {
   shape.moveTo(-0.38, 0.7);
   shape.lineTo(0.4, 0);
   shape.lineTo(-0.38, -0.7);
-  shape.lineTo(-0.38, -0.46);
-  shape.lineTo(0.12, 0);
-  shape.lineTo(-0.38, 0.46);
+  shape.lineTo(-0.38, -0.2);
+  shape.lineTo(-0.16, 0);
+  shape.lineTo(-0.38, 0.2);
   shape.closePath();
   const geom = new ShapeGeometry(shape);
   geom.rotateX(-Math.PI / 2);
   return geom;
 }
 
-/** A flat, additive ring of colour for marking a pickup on the road. */
-function glowMaterial(color: string): MeshBasicMaterial {
+/** A flat ring of colour for marking a pickup on the road. */
+function ringMaterial(color: string): MeshBasicMaterial {
   return new MeshBasicMaterial({
     color,
     transparent: true,
-    opacity: 0.7,
     depthWrite: false,
-    blending: AdditiveBlending,
   });
 }
 
@@ -176,42 +175,24 @@ function createAssets() {
 
   return {
     blobs: [1, 2, 3].map(blobGeometry),
-    oil: new MeshStandardMaterial({ color: '#17171f', roughness: 0.18, metalness: 0.5 }),
-    puddle: new MeshStandardMaterial({
-      color: '#5fb8e6',
-      roughness: 0.05,
-      transparent: true,
-      opacity: 0.6,
-      depthWrite: false,
-    }),
-    puddleRim: new MeshStandardMaterial({
-      color: '#e6f7ff',
-      roughness: 0.05,
-      transparent: true,
-      opacity: 0.75,
-      depthWrite: false,
-    }),
+    oil: toon({ color: '#17132b' }),
+    oilSheen: toon({ color: '#6b52e0' }),
+    puddle: toon({ color: '#2fb9ff' }),
+    puddleRim: toon({ color: '#ffffff' }),
 
     missileBody,
     missileNose,
     missileFin: new BoxGeometry(0.2, 0.22, 0.02),
     missileFlame,
-    missileBodyMat: new MeshStandardMaterial({ color: '#f2f2f2', roughness: 0.4 }),
-    missileNoseMat: new MeshStandardMaterial({ color: '#e63946', roughness: 0.4 }),
-    flameMat: new MeshStandardMaterial({
-      color: '#ff8c1a',
-      emissive: '#ff6a00',
-      emissiveIntensity: 2,
-      transparent: true,
-      opacity: 0.9,
-      depthWrite: false,
-    }),
+    missileBodyMat: toon({ color: '#ffffff' }),
+    missileNoseMat: toon({ color: '#ff2e4c' }),
+    flameMat: glow('#ff9a1f'),
 
     bombBall,
     fuse: new CylinderGeometry(0.05, 0.05, 0.25, 6),
     spark: new SphereGeometry(0.08, 8, 6),
-    bombMat: new MeshStandardMaterial({ color: '#15151a', roughness: 0.5, metalness: 0.2 }),
-    fuseMat: new MeshStandardMaterial({ color: '#8a6a4a', roughness: 0.8 }),
+    bombMat: toon({ color: '#2a2645' }),
+    fuseMat: toon({ color: '#d08a4a' }),
     sparkOn: new MeshBasicMaterial({ color: '#ff3b3b' }),
     sparkOff: new MeshBasicMaterial({ color: '#5a1212' }),
 
@@ -220,11 +201,10 @@ function createAssets() {
     chevronMats: Array.from(
       { length: BOOST_ARROW_COUNT },
       () =>
-        new MeshStandardMaterial({
-          color: '#fde047',
-          emissive: '#facc15',
-          emissiveIntensity: 0.2,
-          roughness: 0.4,
+        toon({
+          color: '#ff8a00',
+          emissive: '#ffe600',
+          emissiveIntensity: 0,
         }),
     ),
     flashQuad: flatRect(1, 1),
@@ -234,8 +214,8 @@ function createAssets() {
     ring,
     pickupRing,
     ringMats: {
-      missile: glowMaterial('#ff5a36'),
-      bomb: glowMaterial('#a855f7'),
+      missile: ringMaterial('#ff5a1f'),
+      bomb: ringMaterial('#b14dff'),
     },
     star: new OctahedronGeometry(0.35),
   };
@@ -314,6 +294,15 @@ function easeOutQuad(t: number): number {
   return 1 - (1 - t) ** 2;
 }
 
+/** Bursts to full size in the first third, then shrinks away. Effects are solid, so this ends them instead of a fade. */
+function popAndShrink(t: number): number {
+  return Math.max(0.001, t < 0.35 ? 0.5 + 0.5 * easeOutQuad(t / 0.35) : 1 - easeInQuad((t - 0.35) / 0.65));
+}
+
+function easeInQuad(t: number): number {
+  return t ** 2;
+}
+
 /** Registers a material that belongs to one effect, so it can be disposed with it. */
 function own<M extends Material>(list: Material[], material: M): M {
   list.push(material);
@@ -384,7 +373,7 @@ export class ItemScene {
   }
 
   private hazardMesh(h: Hazard, index: number): Group {
-    const { blobs, oil, puddle, puddleRim } = this.assets;
+    const { blobs, oil, oilSheen, puddle, puddleRim } = this.assets;
     const group = new Group();
     group.position.set(h.x, HAZARD_Y, h.z);
     group.rotation.y = index * 1.7;
@@ -394,16 +383,18 @@ export class ItemScene {
       const pool = new Mesh(geom, oil);
       pool.scale.set(h.radius, 1, h.radius);
       pool.receiveShadow = true;
-      group.add(pool);
+      const sheen = new Mesh(geom, oilSheen);
+      sheen.scale.set(h.radius * 0.35, 1, h.radius * 0.18);
+      sheen.position.set(-h.radius * 0.25, 0.004, -h.radius * 0.3);
+      group.add(pool, sheen);
     } else {
-      // A lighter rim shows around a slightly smaller translucent pool.
+      // A lighter rim shows around a slightly smaller pool.
       const rim = new Mesh(geom, puddleRim);
       rim.scale.set(h.radius, 1, h.radius);
       rim.receiveShadow = true;
       const pool = new Mesh(geom, puddle);
       pool.scale.set(h.radius * 0.86, 1, h.radius * 0.86);
-      pool.position.y = 0.002;
-      pool.renderOrder = 1;
+      pool.position.y = 0.004;
       pool.receiveShadow = true;
       group.add(rim, pool);
     }
@@ -427,7 +418,7 @@ export class ItemScene {
 
   private updateBoxes(dt: number): void {
     // One opacity per kind, shared by all rings of that kind, so they pulse together.
-    const pulse = 0.55 + 0.25 * Math.sin(this.time * 3);
+    const pulse = 0.8 + 0.2 * Math.sin(this.time * 3);
     for (const kind of ITEM_KINDS) this.assets.ringMats[kind].opacity = pulse;
 
     for (const box of this.boxes) {
@@ -457,6 +448,7 @@ export class ItemScene {
       let view = this.missiles.get(m.id);
       if (!view) {
         view = missileMesh(this.assets);
+        view.root.scale.setScalar(MISSILE_SCALE);
         this.missiles.set(m.id, view);
         this.root.add(view.root);
       }
@@ -509,7 +501,7 @@ export class ItemScene {
   private animateBoostArrows(): void {
     this.assets.chevronMats.forEach((mat, i) => {
       const wave = 0.5 + 0.5 * Math.cos(2 * Math.PI * (this.time / CHASE_PERIOD - i * CHASE_LAG));
-      mat.emissiveIntensity = 0.2 + 1.8 * wave ** 4;
+      mat.emissiveIntensity = wave ** 2;
     });
   }
 
@@ -542,12 +534,25 @@ export class ItemScene {
     const root = new Group();
     root.position.set(x, 0, z);
 
-    const fireMat = own(materials, new MeshBasicMaterial({ color: '#ffb02e', transparent: true, depthWrite: false }));
-    const fire = new Mesh(sphere, fireMat);
+    // A white-hot core with a ring of orange and yellow puffs billowing out of it.
+    const fire = new Group();
     fire.position.y = 0.5;
+    const [core, orange, yellow] = ['#fff6c2', '#ff5a1f', '#ffd60a'].map((color) => own(materials, toon({ color })));
+    const heart = new Mesh(sphere, core);
+    heart.position.y = 0.45;
+    heart.scale.setScalar(0.62);
+    fire.add(heart);
+    const turn = Math.random() * Math.PI;
+    for (let i = 0; i < 8; i++) {
+      const puff = new Mesh(sphere, i % 2 === 0 ? orange : yellow);
+      const angle = turn + (i / 8) * Math.PI * 2;
+      puff.position.set(Math.cos(angle) * 0.7, 0, Math.sin(angle) * 0.7);
+      puff.scale.setScalar(i % 2 === 0 ? 0.55 : 0.42);
+      fire.add(puff);
+    }
     root.add(fire);
 
-    const debrisMat = own(materials, new MeshStandardMaterial({ color: '#ff7a1a', roughness: 0.7 }));
+    const debrisMat = own(materials, toon({ color: '#ff5a1f' }));
     const debris = Array.from({ length: 6 }, () => {
       const mesh = new Mesh(chunk, debrisMat);
       root.add(mesh);
@@ -569,8 +574,7 @@ export class ItemScene {
       materials,
       step: (t) => {
         const s = t * life;
-        fire.scale.setScalar(0.5 + 2 * easeOutQuad(t));
-        fireMat.opacity = 0.9 * (1 - t);
+        fire.scale.setScalar(2.1 * popAndShrink(t));
         for (const d of debris) {
           d.mesh.position.set(d.vx * s, Math.max(0.15, 0.4 + d.vy * s - 0.5 * DEBRIS_GRAVITY * s * s), d.vz * s);
           d.mesh.rotation.set(d.spin * s, d.spin * s * 0.5, 0);
@@ -583,7 +587,7 @@ export class ItemScene {
     const materials: Material[] = [];
     const mat = own(
       materials,
-      new MeshBasicMaterial({ color: '#d4f1ff', transparent: true, depthWrite: false, side: DoubleSide }),
+      new MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, side: DoubleSide }),
     );
     const ring = new Mesh(this.assets.ring, mat);
     const root = new Group();
@@ -604,7 +608,7 @@ export class ItemScene {
   /** A dark puff of smoke where a car slides on oil. */
   private puff(x: number, z: number): Effect {
     const materials: Material[] = [];
-    const mat = own(materials, new MeshBasicMaterial({ color: '#2a2a33', transparent: true, depthWrite: false }));
+    const mat = own(materials, toon({ color: '#4a4275' }));
     const root = new Group();
     root.position.set(x, 0.35, z);
     for (const [ox, oy, oz, r] of [
@@ -623,9 +627,8 @@ export class ItemScene {
       age: 0,
       materials,
       step: (t) => {
-        root.scale.setScalar(0.6 + 1.2 * t);
+        root.scale.setScalar(1.4 * popAndShrink(t));
         root.position.y = 0.35 + 0.3 * t;
-        mat.opacity = 0.7 * (1 - t);
       },
     };
   }
@@ -633,7 +636,7 @@ export class ItemScene {
   /** Like the oil puff, but pale tan and wider, with a ring of grit thrown out from the wheels. */
   private landingDust(x: number, z: number): Effect {
     const materials: Material[] = [];
-    const mat = own(materials, new MeshBasicMaterial({ color: '#d9cba9', transparent: true, depthWrite: false }));
+    const mat = own(materials, toon({ color: '#fff1d6' }));
     const root = new Group();
     root.position.set(x, 0, z);
     const cloud = new Group();
@@ -663,23 +666,22 @@ export class ItemScene {
       age: 0,
       materials,
       step: (t) => {
-        cloud.scale.setScalar(0.6 + 1.2 * easeOutQuad(t));
+        cloud.scale.setScalar(1.4 * popAndShrink(t));
         cloud.position.y = 0.3 + 0.25 * t;
-        mat.opacity = 0.75 * (1 - t);
         // Each speck arcs out from the middle, then drops back to the road.
         for (const { speck, angle } of specks) {
           const r = 0.4 + 2.2 * easeOutQuad(t);
           speck.position.set(Math.cos(angle) * r, 0.1 + 1.2 * t * (1 - t), Math.sin(angle) * r);
-          speck.scale.setScalar(0.1 * (1 - 0.5 * t));
+          speck.scale.setScalar(0.14 * (1 - t));
         }
       },
     };
   }
 
-  /** A quick white sparkle where a pickup was collected. */
+  /** A quick yellow sparkle where a pickup was collected. */
   private sparkle(x: number, z: number): Effect {
     const materials: Material[] = [];
-    const mat = own(materials, new MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }));
+    const mat = own(materials, toon({ color: '#fff27a' }));
     const star = new Mesh(this.assets.star, mat);
     const root = new Group();
     root.position.set(x, BOX_Y, z);
@@ -690,9 +692,8 @@ export class ItemScene {
       age: 0,
       materials,
       step: (t) => {
-        star.scale.setScalar(0.4 + 1.6 * easeOutQuad(t));
+        star.scale.setScalar(2 * popAndShrink(t));
         star.rotation.y = t * 6;
-        mat.opacity = 1 - t;
       },
     };
   }
@@ -702,7 +703,7 @@ export class ItemScene {
     const materials: Material[] = [];
     const mat = own(
       materials,
-      new MeshBasicMaterial({ color: '#fde047', transparent: true, depthWrite: false, blending: AdditiveBlending }),
+      new MeshBasicMaterial({ color: '#ffe600', transparent: true, depthWrite: false }),
     );
     const streak = new Mesh(this.assets.flashQuad, mat);
     streak.position.y = 0.04;

@@ -4,32 +4,36 @@ import {
   Float32BufferAttribute,
   Group,
   Mesh,
-  MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
 } from 'three';
 import { RAMP_HEIGHT, RAMP_LENGTH, type Ramp } from './jumps';
+import { toon } from './toon';
 
 // Draws the ramps the simulation uses (see jumps.ts): a wedge per ramp, with hazard chevrons on top.
 
 type Vertex = [number, number, number];
 
-/** Yellow and black diagonal stripes, one tile per metre so the pattern reads the same on any ramp. */
+/** Size of one tile of the hazard texture (m). */
+const TILE = 2;
+
+/** Bold yellow and black diagonal stripes, one tile every two metres so the pattern reads the same on any ramp. */
 function hazardTexture(): CanvasTexture {
   const size = 64;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#f2c230';
+  ctx.fillStyle = '#ffd60a';
   ctx.fillRect(0, 0, size, size);
-  ctx.strokeStyle = '#1d1d1d';
-  ctx.lineWidth = size / 6;
-  // Diagonal black bands. Lines a tile to each side fill in where they cross the edges, so the tile wraps cleanly.
-  for (const x of [-size, -size / 2, 0, size / 2, size]) {
+  ctx.strokeStyle = '#1c1833';
+  ctx.lineWidth = size / 2.9;
+  // One diagonal black band. It runs well past the tile, and a band a tile to each side fills in the corners, so
+  // the tile wraps cleanly.
+  for (const x of [-size, 0, size]) {
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x + size, size);
+    ctx.moveTo(x - size, -size);
+    ctx.lineTo(x + 2 * size, 2 * size);
     ctx.stroke();
   }
   const tex = new CanvasTexture(canvas);
@@ -39,14 +43,14 @@ function hazardTexture(): CanvasTexture {
   return tex;
 }
 
-/** A triangle soup with UVs in metres, so the hazard texture tiles once per metre. */
+/** A triangle soup with UVs in tiles of the hazard texture. */
 function triangles(list: Vertex[][], width: number): BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   for (const tri of list) {
     for (const [x, y, z] of tri) {
       positions.push(x, y, z);
-      uvs.push(x + RAMP_LENGTH / 2, z + width / 2);
+      uvs.push((x + RAMP_LENGTH / 2) / TILE, (z + width / 2) / TILE);
     }
   }
   const geom = new BufferGeometry();
@@ -94,8 +98,8 @@ function wedge(width: number): { top: BufferGeometry; sides: BufferGeometry } {
 /** The ramps across the road: a sturdy wedge per ramp, hazard-striped on top, sitting where the sim puts it. */
 export function buildRamps(ramps: Ramp[]): Group {
   const group = new Group();
-  const topMat = new MeshStandardMaterial({ map: hazardTexture(), roughness: 0.7, flatShading: true });
-  const sideMat = new MeshStandardMaterial({ color: '#7a4f2a', roughness: 0.9, flatShading: true });
+  const topMat = toon({ map: hazardTexture(), flatShading: true });
+  const sideMat = toon({ color: '#b5602e', flatShading: true });
 
   for (const ramp of ramps) {
     const { top, sides } = wedge(ramp.width);
