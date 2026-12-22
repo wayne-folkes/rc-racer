@@ -13,7 +13,8 @@ const PAD = 14;
 const ROAD_MIN = 4;
 const OUTLINE = 2;
 const DOT = 3.6;
-const PLAYER_DOT = 5;
+const PLAYER_DOT = 6;
+const INK = '#1c1833';
 
 export interface MapCar {
   x: number;
@@ -60,12 +61,12 @@ export class Minimap {
     });
     outline.closePath();
 
-    // A pale edge, then the dark road inside it.
+    // An ink edge, then the pale road inside it.
     const width = Math.max(ROAD_MIN, track.halfWidth * 2 * view.scale);
-    ctx.strokeStyle = 'rgb(226 232 240 / 0.9)';
+    ctx.strokeStyle = INK;
     ctx.lineWidth = width + 2 * OUTLINE;
     ctx.stroke(outline);
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = '#d5d2ee';
     ctx.lineWidth = width;
     ctx.stroke(outline);
 
@@ -73,7 +74,7 @@ export class Minimap {
     const start = track.pointAt(0);
     const a = view.project(start.x - start.tz * track.halfWidth, start.z + start.tx * track.halfWidth);
     const b = view.project(start.x + start.tz * track.halfWidth, start.z - start.tx * track.halfWidth);
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.lineCap = 'butt';
     ctx.beginPath();
@@ -100,7 +101,7 @@ export class Minimap {
       ctx.fillStyle = cars[i].color;
       ctx.fill();
       ctx.lineWidth = you ? 2 : 1.5;
-      ctx.strokeStyle = you ? '#ffffff' : '#0f172a';
+      ctx.strokeStyle = INK;
       ctx.stroke();
     }
   }

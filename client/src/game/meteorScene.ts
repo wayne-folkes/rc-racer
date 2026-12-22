@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   CanvasTexture,
   CircleGeometry,
   Color,
@@ -8,7 +7,6 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   Quaternion,
   RingGeometry,
   SphereGeometry,
@@ -17,6 +15,7 @@ import {
   Vector3,
 } from 'three';
 import { seededRandom } from './items';
+import { toon } from './toon';
 import type { TrackPath } from './trackPath';
 
 // Meteors for the Space Cup: now and then one streaks in near the car, hits the ground beside the track
@@ -101,9 +100,13 @@ function glowTexture(): CanvasTexture {
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d')!;
   const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gradient.addColorStop(0, 'rgba(255, 250, 225, 1)');
-  gradient.addColorStop(0.35, 'rgba(255, 190, 90, 0.8)');
-  gradient.addColorStop(1, 'rgba(255, 120, 30, 0)');
+  // Flat bands with crisp edges, to match the cel shading.
+  gradient.addColorStop(0.35, 'rgba(255, 250, 225, 1)');
+  gradient.addColorStop(0.38, 'rgba(255, 200, 40, 1)');
+  gradient.addColorStop(0.65, 'rgba(255, 200, 40, 1)');
+  gradient.addColorStop(0.68, 'rgba(255, 90, 31, 1)');
+  gradient.addColorStop(0.95, 'rgba(255, 90, 31, 1)');
+  gradient.addColorStop(1, 'rgba(255, 90, 31, 0)');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 64, 64);
   return new CanvasTexture(canvas);
@@ -117,7 +120,7 @@ export function createMeteors(track: TrackPath, ground: string, seed: number): M
   // Pulled towards the camera more than the scenery's flat craters, so a new crater that lands on one
   // is drawn cleanly over it instead of flickering against it.
   const flatMat = (color: Color) =>
-    new MeshStandardMaterial({ color, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    toon({ color, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const floorMat = flatMat(base.clone().multiplyScalar(0.55));
   const rimMat = flatMat(base.clone().lerp(new Color('#ffffff'), 0.3));
   const glow = glowTexture();
@@ -129,11 +132,11 @@ export function createMeteors(track: TrackPath, ground: string, seed: number): M
   const ringGeom = new RingGeometry(0.85, 1, 24);
   ringGeom.rotateX(-Math.PI / 2);
   const headGeom = new SphereGeometry(0.4, 8, 6);
-  const headMat = new MeshBasicMaterial({ color: '#fff1c8' });
+  const headMat = new MeshBasicMaterial({ color: '#ffd60a' });
   // The trail is a cone with its wide end at the head, tapering to a point behind it.
   const trailGeom = new ConeGeometry(0.4, TRAIL_LENGTH, 8);
   const rockGeom = new DodecahedronGeometry(0.25, 0);
-  const rockMat = new MeshStandardMaterial({ color: base.clone().multiplyScalar(0.7), flatShading: true, roughness: 1 });
+  const rockMat = toon({ color: base.clone().multiplyScalar(0.7), flatShading: true });
 
   const falling: Falling[] = [];
   const impacts: Impact[] = [];
@@ -162,10 +165,9 @@ export function createMeteors(track: TrackPath, ground: string, seed: number): M
     const group = new Group();
     group.add(new Mesh(headGeom, headMat));
     const trailMat = new MeshBasicMaterial({
-      color: '#ff9a3c',
+      color: '#ff8a1f',
       transparent: true,
-      opacity: 0.75,
-      blending: AdditiveBlending,
+      opacity: 0.9,
       depthWrite: false,
     });
     const trail = new Mesh(trailGeom, trailMat);
@@ -183,7 +185,7 @@ export function createMeteors(track: TrackPath, ground: string, seed: number): M
     const group = new Group();
     group.position.set(x, 0, z);
 
-    const flash = new SpriteMaterial({ map: glow, blending: AdditiveBlending, transparent: true, depthWrite: false });
+    const flash = new SpriteMaterial({ map: glow, transparent: true, depthWrite: false });
     const sprite = new Sprite(flash);
     sprite.position.y = 1;
     group.add(sprite);

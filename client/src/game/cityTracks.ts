@@ -33,7 +33,7 @@ export const CITY_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.3 }, { at: 0.8 }],
     },
-    theme: { sky: '#0a0c1e', ground: '#353a4c', road: '#22242c', scenery: 'skyscrapers', night: true },
+    theme: { sky: '#0a0c1e', ground: '#4a4590', road: '#3b3769', scenery: 'skyscrapers', night: true },
   },
   {
     id: 'rooftops',
@@ -60,7 +60,7 @@ export const CITY_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.04 }, { at: 0.2 }, { at: 0.66 }, { at: 0.83 }],
     },
-    theme: { sky: '#131735', ground: '#55535e', road: '#2e3038', scenery: 'rooftop', night: true },
+    theme: { sky: '#131735', ground: '#7a74ad', road: '#3a3666', scenery: 'rooftop', night: true },
   },
   {
     id: 'docks',
@@ -88,7 +88,7 @@ export const CITY_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.33 }, { at: 0.75 }],
     },
-    theme: { sky: '#0d1828', ground: '#474c54', road: '#2a2d33', scenery: 'containers', ponds: 'water', weather: 'rain', night: true },
+    theme: { sky: '#0d1828', ground: '#54689c', road: '#363c69', scenery: 'containers', ponds: 'water', weather: 'rain', night: true },
   },
   {
     id: 'freeway',
@@ -116,6 +116,6 @@ export const CITY_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.25 }, { at: 0.86 }],
     },
-    theme: { sky: '#141a28', ground: '#2e4034', road: '#24272e', scenery: 'streetlights', ponds: 'water', weather: 'rain', night: true },
+    theme: { sky: '#141a28', ground: '#2f7d68', road: '#363a62', scenery: 'streetlights', ponds: 'water', weather: 'rain', night: true },
   },
 ];

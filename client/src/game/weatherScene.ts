@@ -6,13 +6,13 @@ import {
   Group,
   IcosahedronGeometry,
   Mesh,
-  MeshStandardMaterial,
   Object3D,
   Points,
   PointsMaterial,
   Vector3,
 } from 'three';
 import { seededRandom } from './items';
+import { toon } from './toon';
 import type { Weather } from './tracks';
 
 // Ambient weather drawn over the track: snow, dust, embers, ice glitter or rain drifting around the car, or
@@ -139,7 +139,7 @@ function wrapToBox(value: number, focus: number): number {
   return focus + ((((offset + FLURRY_BOX / 2) % FLURRY_BOX) + FLURRY_BOX) % FLURRY_BOX) - FLURRY_BOX / 2;
 }
 
-/** A small round sprite with a bright core that fades to transparent at the edge. */
+/** A small round sprite: a flat bright core with a crisp rim round it. */
 function flakeTexture({ core, rim }: Flurry): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 32;
@@ -147,8 +147,9 @@ function flakeTexture({ core, rim }: Flurry): CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
   gradient.addColorStop(0, `rgba(${core}, 1)`);
-  gradient.addColorStop(0.4, `rgba(${core}, 0.95)`);
-  gradient.addColorStop(0.62, `rgba(${rim}, 0.55)`);
+  gradient.addColorStop(0.6, `rgba(${core}, 1)`);
+  gradient.addColorStop(0.65, `rgba(${rim}, 1)`);
+  gradient.addColorStop(0.9, `rgba(${rim}, 1)`);
   gradient.addColorStop(1, `rgba(${rim}, 0)`);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 32, 32);
@@ -229,8 +230,8 @@ function createTumbleweeds(seed: number): WeatherScene {
   const body = new IcosahedronGeometry(TUMBLE_RADIUS, 1);
   // A slightly larger dark wireframe over the body makes it look twiggy.
   const twigs = new IcosahedronGeometry(TUMBLE_RADIUS * 1.08, 1);
-  const bodyMat = new MeshStandardMaterial({ color: '#b8925c', flatShading: true, roughness: 0.95 });
-  const twigMat = new MeshStandardMaterial({ color: '#4a3220', wireframe: true, roughness: 1 });
+  const bodyMat = toon({ color: '#e0a050', flatShading: true });
+  const twigMat = toon({ color: '#4a3220', wireframe: true });
 
   const root = new Group();
   const count = TUMBLE_MIN + Math.floor(rand() * (TUMBLE_MAX - TUMBLE_MIN + 1));

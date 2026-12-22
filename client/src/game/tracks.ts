@@ -63,7 +63,7 @@ export const TRACKS: TrackDef[] = [
     halfWidth: 5.5,
     controlPoints: DEMO_TRACK,
     layout: DEMO_LAYOUT,
-    theme: { sky: '#8fc7e8', ground: '#6fbf5a', road: '#4a4f5a', scenery: 'trees' },
+    theme: { sky: '#8fc7e8', ground: '#7ddb4e', road: '#3b3f58', scenery: 'trees' },
   },
   {
     id: 'desert',
@@ -86,7 +86,7 @@ export const TRACKS: TrackDef[] = [
       // Over the top-straight puddle, and straight after a boost pad for a big one.
       ramps: [{ at: 0.175 }, { at: 0.77 }],
     },
-    theme: { sky: '#f2d3a0', ground: '#e0c08a', road: '#5a5048', scenery: 'cacti', weather: 'tumbleweeds' },
+    theme: { sky: '#f2d3a0', ground: '#ffca63', road: '#5a4660', scenery: 'cacti', weather: 'tumbleweeds' },
   },
   {
     id: 'lakeside',
@@ -109,7 +109,7 @@ export const TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.1 }, { at: 0.72 }],
     },
-    theme: { sky: '#9fd4ef', ground: '#7cc36b', road: '#4a4f5a', scenery: 'trees', ponds: 'water' },
+    theme: { sky: '#9fd4ef', ground: '#5ed07c', road: '#3a4560', scenery: 'trees', ponds: 'water' },
   },
   {
     id: 'snow',
@@ -133,7 +133,7 @@ export const TRACKS: TrackDef[] = [
       // Snow Peak's one proper straight; land short and you're on the ice.
       ramps: [{ at: 0.135 }],
     },
-    theme: { sky: '#c9dbe9', ground: '#eef3f7', road: '#59616e', scenery: 'pines', weather: 'snow' },
+    theme: { sky: '#c9dbe9', ground: '#eaf3ff', road: '#4a5c8a', scenery: 'pines', weather: 'snow' },
   },
 ];
 

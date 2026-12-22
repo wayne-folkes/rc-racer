@@ -33,7 +33,7 @@ export const SPACE_TRACKS: TrackDef[] = [
       // Low gravity would make these a long way up; the long diagonals are the place for them.
       ramps: [{ at: 0.4 }, { at: 0.62 }],
     },
-    theme: { sky: '#05060d', ground: '#8d8d92', road: '#2d2e35', scenery: 'craters', meteors: true },
+    theme: { sky: '#05060d', ground: '#a9a6cc', road: '#2c2b45', scenery: 'craters', meteors: true },
   },
   {
     id: 'mars',
@@ -61,7 +61,7 @@ export const SPACE_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.07 }, { at: 0.31 }, { at: 0.5 }, { at: 0.8 }],
     },
-    theme: { sky: '#d9a273', ground: '#b9582f', road: '#4b2f27', scenery: 'mesas', weather: 'dust', meteors: true },
+    theme: { sky: '#d9a273', ground: '#f2643c', road: '#4a2338', scenery: 'mesas', weather: 'dust', meteors: true },
   },
   {
     id: 'io',
@@ -89,7 +89,7 @@ export const SPACE_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.2 }, { at: 0.7 }],
     },
-    theme: { sky: '#3a2414', ground: '#d6c23f', road: '#4d4033', scenery: 'volcanoes', ponds: 'lava', weather: 'embers', meteors: true },
+    theme: { sky: '#3a2414', ground: '#ffd640', road: '#4a3560', scenery: 'volcanoes', ponds: 'lava', weather: 'embers', meteors: true },
   },
   {
     id: 'europa',
@@ -116,6 +116,6 @@ export const SPACE_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.19 }, { at: 0.62 }, { at: 0.78 }],
     },
-    theme: { sky: '#0b1030', ground: '#dbe9f2', road: '#3b4d66', scenery: 'ice', weather: 'glitter', meteors: true },
+    theme: { sky: '#0b1030', ground: '#d2f0ff', road: '#2f4a7d', scenery: 'ice', weather: 'glitter', meteors: true },
   },
 ];

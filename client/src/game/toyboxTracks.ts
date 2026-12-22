@@ -28,7 +28,7 @@ export const TOYBOX_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.1 }, { at: 0.79 }],
     },
-    theme: { sky: '#f4e9d8', ground: '#5b7bc4', road: '#e8742a', scenery: 'toys' },
+    theme: { sky: '#f4e9d8', ground: '#4c7dff', road: '#ff8a1f', scenery: 'toys' },
   },
   {
     id: 'kitchen',
@@ -54,7 +54,7 @@ export const TOYBOX_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.19 }, { at: 0.76 }],
     },
-    theme: { sky: '#f6efe2', ground: '#c9774f', road: '#5d636b', scenery: 'pantry', ponds: 'milk' },
+    theme: { sky: '#f6efe2', ground: '#ff9b78', road: '#4b5570', scenery: 'pantry', ponds: 'milk' },
   },
   {
     id: 'sandbox',
@@ -81,7 +81,7 @@ export const TOYBOX_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.38 }, { at: 0.81 }],
     },
-    theme: { sky: '#a9d8f0', ground: '#ecd9a6', road: '#b9935a', scenery: 'sandcastles' },
+    theme: { sky: '#a9d8f0', ground: '#ffe28f', road: '#d4823f', scenery: 'sandcastles' },
   },
   {
     id: 'garage',
@@ -107,6 +107,6 @@ export const TOYBOX_TRACKS: TrackDef[] = [
       ],
       ramps: [{ at: 0.2 }, { at: 0.65 }],
     },
-    theme: { sky: '#c7c9cc', ground: '#a7a49b', road: '#3c4047', scenery: 'workshop', ponds: 'oil' },
+    theme: { sky: '#c7c9cc', ground: '#c0c4d8', road: '#3a3f58', scenery: 'workshop', ponds: 'oil' },
   },
 ];

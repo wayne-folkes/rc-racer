@@ -7,7 +7,7 @@ import { CanvasTexture, Sprite, SpriteMaterial } from 'three';
 const LABEL_HEIGHT = 2.9;
 /** Its width in the world (m); the canvas is twice as wide as it is tall. */
 const LABEL_WIDTH = 4;
-const FONT = 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
+const FONT = 'Rubik, ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 
 /** Builds the label for a place such as "4th". Hidden until the game shows it. */
 export function buildGridLabel(place: string): Sprite {
@@ -19,21 +19,21 @@ export function buildGridLabel(place: string): Sprite {
 
   // The number big, with its ending smaller beside it, both centred.
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `900 92px ${FONT}`;
+  ctx.font = `italic 800 92px ${FONT}`;
   const digitsWidth = ctx.measureText(digits).width;
-  ctx.font = `900 50px ${FONT}`;
+  ctx.font = `italic 800 50px ${FONT}`;
   const suffixWidth = ctx.measureText(suffix.toUpperCase()).width;
   const left = (canvas.width - digitsWidth - suffixWidth - 4) / 2;
   const baseline = 98;
 
   ctx.lineJoin = 'round';
-  ctx.lineWidth = 14;
-  ctx.strokeStyle = '#020617';
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = `900 92px ${FONT}`;
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = '#1c1833';
+  ctx.fillStyle = '#ffd60a';
+  ctx.font = `italic 800 92px ${FONT}`;
   ctx.strokeText(digits, left, baseline);
   ctx.fillText(digits, left, baseline);
-  ctx.font = `900 50px ${FONT}`;
+  ctx.font = `italic 800 50px ${FONT}`;
   ctx.strokeText(suffix.toUpperCase(), left + digitsWidth + 4, baseline);
   ctx.fillText(suffix.toUpperCase(), left + digitsWidth + 4, baseline);
 

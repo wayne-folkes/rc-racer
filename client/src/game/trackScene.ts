@@ -3,6 +3,7 @@ import {
   BufferGeometry,
   CanvasTexture,
   CircleGeometry,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   DodecahedronGeometry,
@@ -11,7 +12,7 @@ import {
   Group,
   Material,
   Mesh,
-  MeshStandardMaterial,
+  type MeshToonMaterial,
   NearestFilter,
   Object3D,
   PlaneGeometry,
@@ -26,11 +27,14 @@ import {
 import { seededRandom } from './items';
 import { gridPosition, OPPONENTS, PLAYER, SLOT_LENGTH, SLOT_WIDTH, START_LINE_DEPTH } from './racers';
 import type { Point, TrackPath } from './trackPath';
+import { glow, toon, TOON_RAMP } from './toon';
 import type { PondStyle, TrackTheme } from './tracks';
 
 const WALL_HEIGHT = 0.7;
 const WALL_THICKNESS = 0.6;
 const CURB_WIDTH = 0.9;
+const CURB_RED = new Color('#ff2d46');
+const CURB_WHITE = new Color('#ffffff');
 /** Scenery is scattered this far beyond the track's bounding box. */
 const SCENERY_MARGIN = 30;
 /** Scenery keeps this far clear of the road's edge. */
@@ -47,20 +51,20 @@ export function buildTrackScene(track: TrackPath, theme: TrackTheme): Group {
 
   const ground = new Mesh(
     new PlaneGeometry(600, 600),
-    new MeshStandardMaterial({ color: theme.ground, roughness: 1 }),
+    toon({ color: theme.ground }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   group.add(ground);
 
   const hw = track.halfWidth;
-  group.add(ribbon(track, -hw, hw, 0.01, new MeshStandardMaterial({ color: theme.road, roughness: 0.95 })));
+  group.add(ribbon(track, -hw, hw, 0.01, toon({ color: theme.road })));
 
-  const curbMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  const curbMat = toon({ vertexColors: true });
   group.add(ribbon(track, -hw, -hw + CURB_WIDTH, 0.02, curbMat, true));
   group.add(ribbon(track, hw - CURB_WIDTH, hw, 0.02, curbMat, true));
 
-  const wallMat = new MeshStandardMaterial({ color: '#f1f1f1', flatShading: true, roughness: 0.7 });
+  const wallMat = toon({ color: '#ffffff' });
   group.add(wall(track, -hw - WALL_THICKNESS, -hw, wallMat));
   group.add(wall(track, hw, hw + WALL_THICKNESS, wallMat));
 
@@ -86,7 +90,8 @@ export function disposeScene(root: Object3D): void {
 
 function disposeMaterial(material: Material): void {
   for (const value of Object.values(material)) {
-    if (value instanceof Texture) value.dispose();
+    // The toon ramp is shared by every material in the game.
+    if (value instanceof Texture && value !== TOON_RAMP) value.dispose();
   }
   material.dispose();
 }
@@ -99,7 +104,7 @@ function offsetPoint(track: TrackPath, i: number, offset: number) {
 }
 
 /** A flat strip between two lateral offsets, optionally striped red/white per few segments. */
-function ribbon(track: TrackPath, from: number, to: number, y: number, mat: MeshStandardMaterial, striped = false) {
+function ribbon(track: TrackPath, from: number, to: number, y: number, mat: MeshToonMaterial, striped = false) {
   const n = track.points.length;
   const positions: number[] = [];
   const colors: number[] = [];
@@ -113,7 +118,7 @@ function ribbon(track: TrackPath, from: number, to: number, y: number, mat: Mesh
     positions.push(a0.x, y, a0.z, a1.x, y, a1.z, b0.x, y, b0.z);
     positions.push(b0.x, y, b0.z, a1.x, y, a1.z, b1.x, y, b1.z);
     if (striped) {
-      const [r, g, b] = Math.floor(i / 3) % 2 === 0 ? [0.85, 0.15, 0.15] : [0.95, 0.95, 0.95];
+      const { r, g, b } = Math.floor(i / 3) % 2 === 0 ? CURB_RED : CURB_WHITE;
       for (let k = 0; k < 6; k++) colors.push(r, g, b);
     }
   }
@@ -127,7 +132,7 @@ function ribbon(track: TrackPath, from: number, to: number, y: number, mat: Mesh
 }
 
 /** A low barrier between two lateral offsets: inner face, top and outer face. */
-function wall(track: TrackPath, from: number, to: number, mat: MeshStandardMaterial) {
+function wall(track: TrackPath, from: number, to: number, mat: MeshToonMaterial) {
   const n = track.points.length;
   const positions: number[] = [];
   const quad = (
@@ -179,7 +184,7 @@ function startLine(track: TrackPath) {
 
   const mesh = new Mesh(
     new PlaneGeometry(START_LINE_DEPTH, track.halfWidth * 2),
-    new MeshStandardMaterial({ map: tex, roughness: 0.9 }),
+    toon({ map: tex }),
   );
   const p = track.points[0];
   const t = track.tangent(0);
@@ -222,10 +227,9 @@ function slotTexture(): CanvasTexture {
 function gridSlots(track: TrackPath): Group {
   const group = new Group();
   const geometry = new PlaneGeometry(SLOT_LENGTH, SLOT_WIDTH);
-  const material = new MeshStandardMaterial({
+  const material = toon({
     map: slotTexture(),
     transparent: true,
-    roughness: 0.95,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
@@ -325,9 +329,9 @@ function scatter(track: TrackPath, rand: () => number, count: number, make: () =
 function trees(track: TrackPath, rand: () => number): Group {
   const trunkGeom = new CylinderGeometry(0.25, 0.3, 1.2, 6);
   const leafGeom = new ConeGeometry(1.4, 3, 7);
-  const trunkMat = new MeshStandardMaterial({ color: '#7a5230', flatShading: true });
-  const leafMats = ['#2f8f46', '#3aa356', '#27753a'].map(
-    (color) => new MeshStandardMaterial({ color, flatShading: true }),
+  const trunkMat = toon({ color: '#8f4f2c', flatShading: true });
+  const leafMats = ['#14b56b', '#2bcb7c', '#0f9a63'].map(
+    (color) => toon({ color, flatShading: true }),
   );
 
   return scatter(track, rand, 140, () => {
@@ -346,8 +350,8 @@ function trees(track: TrackPath, rand: () => number): Group {
 
 /** Low-poly saguaros with a sandy rock now and then. */
 function cacti(track: TrackPath, rand: () => number): Group {
-  const cactusMat = new MeshStandardMaterial({ color: '#4f8f3a', flatShading: true, roughness: 0.8 });
-  const rockMat = new MeshStandardMaterial({ color: '#c49a6c', flatShading: true, roughness: 0.95 });
+  const cactusMat = toon({ color: '#1fae6a', flatShading: true });
+  const rockMat = toon({ color: '#f0884a', flatShading: true });
   const trunkGeom = new CylinderGeometry(0.22, 0.26, 2.6, 7);
   // Arms run out along X from the trunk, then turn up.
   const acrossGeom = new CylinderGeometry(0.13, 0.13, 0.6, 6);
@@ -395,8 +399,8 @@ function cacti(track: TrackPath, rand: () => number): Group {
 
 /** Dark-green stacked cones, each tier narrower than the one below, with a snow cap on top. */
 function pines(track: TrackPath, rand: () => number): Group {
-  const needleMat = new MeshStandardMaterial({ color: '#1f5a3a', flatShading: true, roughness: 0.9 });
-  const snowMat = new MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.6 });
+  const needleMat = toon({ color: '#0f8a72', flatShading: true });
+  const snowMat = toon({ color: '#ffffff', flatShading: true });
   const tiers: [ConeGeometry, number][] = [
     [new ConeGeometry(1.5, 2.2, 7), 1.1],
     [new ConeGeometry(1.1, 1.8, 7), 2.4],
@@ -428,15 +432,15 @@ function craters(track: TrackPath, rand: () => number): Group {
   rimGeom.rotateX(-Math.PI / 2);
   // Pulled slightly towards the camera, so the flat craters never flicker against the ground.
   const flatMat = (color: string) =>
-    new MeshStandardMaterial({ color, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  const floorMat = flatMat('#5d5d64');
-  const rimMat = flatMat('#b6b6bc');
+    toon({ color, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const floorMat = flatMat('#7a76a6');
+  const rimMat = flatMat('#dcdaf5');
   const boulderGeom = new DodecahedronGeometry(0.6, 0);
-  const boulderMat = new MeshStandardMaterial({ color: '#9b9ba1', flatShading: true, roughness: 0.95 });
+  const boulderMat = toon({ color: '#c4c1e2', flatShading: true });
   const poleGeom = new CylinderGeometry(0.04, 0.04, 2.2, 5);
-  const poleMat = new MeshStandardMaterial({ color: '#d8d8d8', roughness: 0.6 });
+  const poleMat = toon({ color: '#d8d8d8' });
   const clothGeom = new PlaneGeometry(0.9, 0.6);
-  const clothMat = new MeshStandardMaterial({ color: '#e0e0e8', side: DoubleSide, roughness: 0.9 });
+  const clothMat = toon({ color: '#ff2d46', side: DoubleSide });
 
   const crater = () => {
     const group = new Group();
@@ -478,11 +482,11 @@ function craters(track: TrackPath, rand: () => number): Group {
 /** Mars: rust-red boulders and flat-topped mesas. */
 function mesas(track: TrackPath, rand: () => number): Group {
   const boulderGeom = new DodecahedronGeometry(0.6, 0);
-  const boulderMat = new MeshStandardMaterial({ color: '#8f3f22', flatShading: true, roughness: 0.95 });
+  const boulderMat = toon({ color: '#b8322f', flatShading: true });
   const bodyGeom = new CylinderGeometry(0.8, 1, 1, 8);
-  const bodyMat = new MeshStandardMaterial({ color: '#a64a28', flatShading: true, roughness: 0.95 });
+  const bodyMat = toon({ color: '#d8452e', flatShading: true });
   const topGeom = new CylinderGeometry(0.62, 0.7, 0.4, 8);
-  const topMat = new MeshStandardMaterial({ color: '#c26a3e', flatShading: true, roughness: 0.95 });
+  const topMat = toon({ color: '#ff9150', flatShading: true });
 
   const boulder = () => {
     const mesh = new Mesh(boulderGeom, boulderMat);
@@ -516,12 +520,12 @@ function mesas(track: TrackPath, rand: () => number): Group {
 /** Io: squat volcano cones with a glowing vent, and clusters of pale sulphur spikes. */
 function volcanoes(track: TrackPath, rand: () => number): Group {
   const coneGeom = new CylinderGeometry(0.9, 5, 3.6, 9);
-  const coneMat = new MeshStandardMaterial({ color: '#7a5a22', flatShading: true, roughness: 0.95 });
+  const coneMat = toon({ color: '#9a4a34', flatShading: true });
   const ventGeom = new CircleGeometry(1, 9);
   ventGeom.rotateX(-Math.PI / 2);
-  const ventMat = new MeshStandardMaterial({ color: '#ff7a1c', emissive: '#ff4a00', emissiveIntensity: 1 });
+  const ventMat = glow('#ff5a1f');
   const spikeGeom = new ConeGeometry(0.3, 1.6, 5);
-  const spikeMat = new MeshStandardMaterial({ color: '#f4e662', flatShading: true, roughness: 0.7 });
+  const spikeMat = toon({ color: '#fff6a0', flatShading: true });
 
   const volcano = () => {
     const group = new Group();
@@ -558,7 +562,7 @@ function volcanoes(track: TrackPath, rand: () => number): Group {
 /** Europa: tilted ice spires, and the long reddish cracks that run across its surface. */
 function ice(track: TrackPath, rand: () => number): Group {
   const spireGeom = new ConeGeometry(0.6, 1, 5);
-  const spireMat = new MeshStandardMaterial({ color: '#c4e5f7', flatShading: true, roughness: 0.2, metalness: 0.1 });
+  const spireMat = toon({ color: '#7ddcff', flatShading: true });
 
   const spires = () => {
     const group = new Group();
@@ -584,7 +588,7 @@ function ice(track: TrackPath, rand: () => number): Group {
 /** Thin dark-red lines lying on the ground, each a few bent segments long. A crack stops short of the road. */
 function cracks(track: TrackPath, rand: () => number): Group {
   const group = new Group();
-  const mat = new MeshStandardMaterial({ color: '#8a4a3c', roughness: 1 });
+  const mat = toon({ color: '#f0705a' });
   const box = sceneryBox(track);
   const keepClear = track.halfWidth + CURB_WIDTH + 1.5;
   const clear = (x: number, z: number) => Math.abs(track.project(x, z).lateral) > keepClear;
@@ -635,24 +639,22 @@ const box = (mat: Material, w: number, h: number, d: number, x: number, y: numbe
 const cylinder = (mat: Material, r: number, h: number, x: number, y: number, z: number) => piece(unitCylinder, mat, [r, h, r], [x, y, z]);
 const ball = (mat: Material, r: number, x: number, y: number, z: number) => piece(unitSphere, mat, [r, r, r], [x, y, z]);
 
-const solid = (color: string, roughness = 0.7) => new MeshStandardMaterial({ color, roughness });
-/** Neon and lamps: they light themselves, so they glow on the night tracks. */
-const glow = (color: string) => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4 });
+const solid = (color: string) => toon({ color });
 const pick = <T>(rand: () => number, list: T[]): T => list[Math.floor(rand() * list.length)];
 
-const TOY_COLORS = ['#e53b3b', '#f2c12e', '#3b7be5', '#3bb54a', '#f08a24'];
-const BOOK_COLORS = ['#8c2f39', '#2f5d8c', '#3c7a4a', '#c9a227', '#6b3fa0', '#d9d2c3'];
-const PACKET_COLORS = ['#e8b531', '#d9443a', '#3f7fd1', '#5aa64a'];
-const LABEL_COLORS = ['#d9443a', '#3f7fd1', '#f2c12e', '#3bb54a', '#ffffff'];
-const FRUIT_COLORS = ['#e0301e', '#f5a623', '#9bc53d'];
-const TOWER_COLORS = ['#262a3a', '#2f3347', '#1f2230'];
-const NEON_COLORS = ['#ff3cac', '#2de2e6', '#f9c80e', '#7b5cff'];
-const CONTAINER_COLORS = ['#c2402f', '#2f6fb3', '#3a8f4f', '#d68b2a', '#6d6f75'];
+const TOY_COLORS = ['#ff3b4e', '#ffd029', '#33b1ff', '#3ddc62', '#ff8a1f'];
+const BOOK_COLORS = ['#d93654', '#2f86e0', '#2fa866', '#ffc22e', '#8a4fe0', '#fff1d6'];
+const PACKET_COLORS = ['#ffc62e', '#ff4238', '#3390ff', '#4cc957'];
+const LABEL_COLORS = ['#ff4238', '#3390ff', '#ffd029', '#3ddc62', '#ffffff'];
+const FRUIT_COLORS = ['#ff3324', '#ffa61f', '#a5e02e'];
+const TOWER_COLORS = ['#3a3470', '#453d85', '#2f2a5e'];
+const NEON_COLORS = ['#ff2fa8', '#1ff0f0', '#ffd60a', '#8f6bff'];
+const CONTAINER_COLORS = ['#ff4a38', '#2f8dff', '#2fc46a', '#ffa22b', '#8d90b8'];
 
 /** Bedroom: building blocks, some stacked two high, piles of books and the odd ball. */
 function toys(track: TrackPath, rand: () => number): Group {
-  const toyMats = TOY_COLORS.map((color) => solid(color, 0.45));
-  const bookMats = BOOK_COLORS.map((color) => solid(color, 0.8));
+  const toyMats = TOY_COLORS.map((color) => solid(color));
+  const bookMats = BOOK_COLORS.map((color) => solid(color));
 
   const block = () => {
     const group = new Group();
@@ -695,11 +697,11 @@ function toys(track: TrackPath, rand: () => number): Group {
 
 /** Kitchen: cereal boxes, tins and fruit dropped on the floor. */
 function pantry(track: TrackPath, rand: () => number): Group {
-  const packetMats = PACKET_COLORS.map((color) => solid(color, 0.6));
-  const panelMat = solid('#fff6e0', 0.6);
-  const labelMats = LABEL_COLORS.map((color) => solid(color, 0.6));
-  const tinMat = new MeshStandardMaterial({ color: '#c9ced4', roughness: 0.3, metalness: 0.6 });
-  const fruitMats = FRUIT_COLORS.map((color) => solid(color, 0.5));
+  const packetMats = PACKET_COLORS.map((color) => solid(color));
+  const panelMat = solid('#fff6e0');
+  const labelMats = LABEL_COLORS.map((color) => solid(color));
+  const tinMat = toon({ color: '#c9ced4' });
+  const fruitMats = FRUIT_COLORS.map((color) => solid(color));
 
   // The front panel stands just proud of the box, so the two never share a face.
   const cereal = () => {
@@ -734,10 +736,10 @@ function pantry(track: TrackPath, rand: () => number): Group {
 
 /** Sandbox: sandcastles with a tower at each corner, and buckets and spades left lying about. */
 function sandcastles(track: TrackPath, rand: () => number): Group {
-  const sandMat = solid('#d6b878', 0.95);
-  const towerMat = solid('#ccab68', 0.95);
-  const toyMats = TOY_COLORS.map((color) => solid(color, 0.45));
-  const handleMat = solid('#7a5230', 0.8);
+  const sandMat = solid('#ffd070');
+  const towerMat = solid('#f7b955');
+  const toyMats = TOY_COLORS.map((color) => solid(color));
+  const handleMat = solid('#7a5230');
   const bucketGeom = new CylinderGeometry(0.75, 0.55, 1, 12);
 
   const castle = () => {
@@ -769,12 +771,12 @@ function sandcastles(track: TrackPath, rand: () => number): Group {
 
 /** Garage: stacks of tyres, paint tins and red toolboxes. */
 function workshop(track: TrackPath, rand: () => number): Group {
-  const tyreMat = solid('#1f1f24', 0.9);
-  const hubMat = solid('#6a6d75', 0.5);
-  const tinMat = new MeshStandardMaterial({ color: '#b9bec4', roughness: 0.3, metalness: 0.6 });
-  const lidMats = TOY_COLORS.map((color) => solid(color, 0.45));
-  const toolboxMat = solid('#c8302c', 0.5);
-  const handleMat = solid('#2a2a2e', 0.6);
+  const tyreMat = solid('#25233a');
+  const hubMat = solid('#6a6d75');
+  const tinMat = toon({ color: '#b9bec4' });
+  const lidMats = TOY_COLORS.map((color) => solid(color));
+  const toolboxMat = solid('#ff3b36');
+  const handleMat = solid('#2a2a2e');
 
   // The hub sits on the top tyre, a little proud of it.
   const tyres = () => {
@@ -808,9 +810,9 @@ function workshop(track: TrackPath, rand: () => number): Group {
 
 /** Downtown: dark towers ringed with neon bands, and neon billboards on poles. */
 function skyscrapers(track: TrackPath, rand: () => number): Group {
-  const towerMats = TOWER_COLORS.map((color) => solid(color, 0.8));
+  const towerMats = TOWER_COLORS.map((color) => solid(color));
   const neonMats = NEON_COLORS.map(glow);
-  const poleMat = solid('#3a3d48', 0.6);
+  const poleMat = solid('#3a3d48');
 
   // Short enough that one beside the road never hides a car from the camera. Each band is a slice a little
   // wider than the tower, so it shows as a lit line round all four sides.
@@ -841,12 +843,12 @@ function skyscrapers(track: TrackPath, rand: () => number): Group {
 
 /** Rooftops: air-conditioning units, water tanks on legs, and aerials with a red light on top. */
 function rooftop(track: TrackPath, rand: () => number): Group {
-  const unitMat = solid('#8a8f99', 0.6);
-  const fanMat = solid('#3a3d44', 0.7);
-  const legMat = solid('#4a4d55', 0.6);
-  const woodMat = solid('#7a5638', 0.9);
-  const tankRoofMat = solid('#5a3f29', 0.9);
-  const mastMat = solid('#9aa0aa', 0.4);
+  const unitMat = solid('#8a8f99');
+  const fanMat = solid('#3a3d44');
+  const legMat = solid('#4a4d55');
+  const woodMat = solid('#c07040');
+  const tankRoofMat = solid('#8a4530');
+  const mastMat = solid('#9aa0aa');
   const redLight = glow('#ff3030');
   const roofGeom = new ConeGeometry(1.3, 0.6, 12);
 
@@ -882,11 +884,11 @@ function rooftop(track: TrackPath, rand: () => number): Group {
 
 /** Docks: shipping containers, some stacked two high, wooden crates and the odd bollard, and lamps along the quay. */
 function containers(track: TrackPath, rand: () => number): Group {
-  const boxMats = CONTAINER_COLORS.map((color) => solid(color, 0.7));
-  const crateMat = solid('#9a7148', 0.9);
-  const bollardMat = solid('#2c2c30', 0.6);
-  const capMat = solid('#e0b52a', 0.5);
-  const poleMat = solid('#5d616b', 0.5);
+  const boxMats = CONTAINER_COLORS.map((color) => solid(color));
+  const crateMat = solid('#d08a4a');
+  const bollardMat = solid('#2c2c30');
+  const capMat = solid('#e0b52a');
+  const poleMat = solid('#5d616b');
   const lampMat = glow('#ffcf7a');
 
   const container = () => {
@@ -924,12 +926,12 @@ function containers(track: TrackPath, rand: () => number): Group {
 
 /** Freeway: street lights with a glowing head, green road signs, and dark bushes on the verge. */
 function streetlights(track: TrackPath, rand: () => number): Group {
-  const poleMat = solid('#6a6e78', 0.4);
+  const poleMat = solid('#6a6e78');
   const headMat = glow('#ffd27a');
-  const postMat = solid('#8a8f99', 0.4);
-  const signMat = solid('#2a8f58', 0.5);
+  const postMat = solid('#8a8f99');
+  const signMat = solid('#14b866');
   const bushGeom = new DodecahedronGeometry(0.6, 0);
-  const bushMat = new MeshStandardMaterial({ color: '#1d3b26', flatShading: true, roughness: 0.95 });
+  const bushMat = toon({ color: '#1f9a63', flatShading: true });
 
   // The arm reaches out along X, with the lamp hanging at its end.
   const light = () => {
@@ -968,11 +970,11 @@ function insideLoop(points: Point[], x: number, z: number): boolean {
   return inside;
 }
 
-const POND_MATERIALS: Record<PondStyle, () => MeshStandardMaterial> = {
-  water: () => new MeshStandardMaterial({ color: '#7dc8ef', roughness: 0.15, metalness: 0.1 }),
-  lava: () => new MeshStandardMaterial({ color: '#ff6a1a', emissive: '#ff4500', emissiveIntensity: 0.9, roughness: 0.6 }),
-  milk: () => new MeshStandardMaterial({ color: '#fbfaf3', roughness: 0.3 }),
-  oil: () => new MeshStandardMaterial({ color: '#121216', roughness: 0.15, metalness: 0.5 }),
+const POND_MATERIALS: Record<PondStyle, () => MeshToonMaterial> = {
+  water: () => toon({ color: '#2fb9ff' }),
+  lava: () => glow('#ff5a1f'),
+  milk: () => toon({ color: '#fbfaf3' }),
+  oil: () => toon({ color: '#1c1833' }),
 };
 
 /** Flat, irregular pools, light blue or glowing lava: some in the infield, some outside the loop. */
@@ -1004,7 +1006,7 @@ function ponds(track: TrackPath, rand: () => number, style: PondStyle): Group {
 }
 
 /** One pond: a jittered polygon lying flat on the ground. */
-function pond(rand: () => number, mat: MeshStandardMaterial, radius: number, x: number, z: number): Mesh {
+function pond(rand: () => number, mat: MeshToonMaterial, radius: number, x: number, z: number): Mesh {
   const sides = 12;
   const shape = new Shape();
   for (let i = 0; i < sides; i++) {
